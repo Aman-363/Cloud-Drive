@@ -12,17 +12,23 @@ function LoginPage() {
   const navigate = useNavigate()
 
   async function handleSubmit(e) {
-    e.preventDefault()
-    if (!email || !password) {
-      toast.error('Please fill in all fields')
-      return
-    }
-    setLoading(true)
-    login(email, password).then(() => {
+  e.preventDefault()
+  if (!email || !password) {
+    toast.error('Please fill in all fields')
+    return
+  }
+  setLoading(true)
+  login(email, password)
+    .then(() => {
       toast.success('Welcome back!')
       navigate('/dashboard')
-    }).finally(() => setLoading(false))
-  }
+    })
+    .catch(err => {
+      const message = err.response?.data?.error || 'Login failed'
+      toast.error(message)
+    })
+    .finally(() => setLoading(false))
+}
 
   return (
     <div className="min-h-screen bg-gray-50 flex items-center justify-center px-4">

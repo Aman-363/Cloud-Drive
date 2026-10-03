@@ -1,9 +1,11 @@
 import { useState, useRef } from 'react'
 import Modal from '../ui/Modal'
+import { uploadFile } from '../../services/fileService'
 
-function UploadModal({ isOpen, onClose }) {
+function UploadModal({ isOpen, onClose, onUploadComplete }) {
   const [files, setFiles] = useState([])
   const [dragging, setDragging] = useState(false)
+  const [uploading, setUploading] = useState(false)
   const inputRef = useRef(null)
 
   function handleFiles(selected) {
@@ -16,12 +18,20 @@ function UploadModal({ isOpen, onClose }) {
     handleFiles(e.dataTransfer.files)
   }
 
-  function handleUpload() {
+  async function handleUpload() {
     if (files.length === 0) return
-    // TODO Phase 2: send files to backend API
-    console.log('Uploading:', files.map(f => f.name))
-    setFiles([])
-    onClose()
+    setUploading(true)
+    try {
+      for (const file of files) {
+        await uploadFile(file)
+      }
+      setFiles([])
+      onUploadComplete()
+    } catch (err) {
+      console.error('Upload failed:', err)
+    } finally {
+      setUploading(false)
+    }
   }
 
   function formatSize(bytes) {
@@ -31,8 +41,6 @@ function UploadModal({ isOpen, onClose }) {
 
   return (
     <Modal isOpen={isOpen} onClose={onClose} title="Upload Files">
-
-      {/* Drop zone */}
       <div
         onClick={() => inputRef.current.click()}
         onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
@@ -58,7 +66,6 @@ function UploadModal({ isOpen, onClose }) {
         />
       </div>
 
-      {/* Selected files list */}
       {files.length > 0 && (
         <div className="mt-4 flex flex-col gap-2">
           {files.map((file, i) => (
@@ -70,14 +77,13 @@ function UploadModal({ isOpen, onClose }) {
         </div>
       )}
 
-      {/* Actions */}
       <div className="flex gap-3 mt-5">
         <button
           onClick={handleUpload}
-          disabled={files.length === 0}
+          disabled={files.length === 0 || uploading}
           className="flex-1 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 text-white text-sm font-medium py-2.5 rounded-lg transition"
         >
-          Upload {files.length > 0 ? `(${files.length})` : ''}
+          {uploading ? 'Uploading...' : `Upload ${files.length > 0 ? `(${files.length})` : ''}`}
         </button>
         <button
           onClick={onClose}
@@ -89,6 +95,5 @@ function UploadModal({ isOpen, onClose }) {
     </Modal>
   )
 }
-
 
 export default UploadModal

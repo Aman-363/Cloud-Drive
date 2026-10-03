@@ -1,31 +1,35 @@
 import { createContext, useContext, useState, useEffect } from 'react'
+import api from '../services/api'
 
 const AuthContext = createContext(null)
-
-const MOCK_USER = {
-  id: 'user_1',
-  name: 'Aman ',
-  email: 'aman@clouddrive.app',
-}
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null)
   const [loading, setLoading] = useState(true)
 
+  // Check if user is already logged in on app load
   useEffect(() => {
     const token = localStorage.getItem('cd_token')
-    if (token) setUser(MOCK_USER)
-    setLoading(false)
+    if (token) {
+      api.get('/auth/me')
+        .then(res => setUser(res.data.user))
+        .catch(() => {
+          localStorage.removeItem('cd_token')
+          setUser(null)
+        })
+        .finally(() => setLoading(false))
+    } else {
+      setLoading(false)
+    }
   }, [])
 
   function login(email, password) {
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        localStorage.setItem('cd_token', 'mock_jwt_token')
-        setUser(MOCK_USER)
-        resolve(MOCK_USER)
-      }, )
-    })
+    return api.post('/auth/login', { email, password })
+      .then(res => {
+        localStorage.setItem('cd_token', res.data.token)
+        setUser(res.data.user)
+        return res.data.user
+      })
   }
 
   function logout() {
@@ -33,8 +37,17 @@ export function AuthProvider({ children }) {
     setUser(null)
   }
 
+  function register(name, email, password) {
+    return api.post('/auth/register', { name, email, password })
+      .then(res => {
+        localStorage.setItem('cd_token', res.data.token)
+        setUser(res.data.user)
+        return res.data.user
+      })
+  }
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, logout }}>
+    <AuthContext.Provider value={{ user, loading, login, logout, register }}>
       {children}
     </AuthContext.Provider>
   )
