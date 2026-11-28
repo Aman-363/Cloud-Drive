@@ -5,7 +5,7 @@ function DashboardLayout() {
   const { user, logout } = useAuth()
 
   return (
-    <div className="flex h-screen bg-gray-50">
+    <div className="flex h-screen bg-gray-flex">
 
       {/* Sidebar */}
       <div className="w-56 bg-gray-900 text-white flex flex-col">

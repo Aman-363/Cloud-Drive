@@ -1,15 +1,30 @@
+
 # Dependencies
 **/node_modules/
 
-# Environment variables / secrets
+# Environment Variables / Secrets
 **/.env
 **/.env.*
 !**/.env.example
 
-# Build output
+# Build Output
 **/dist/
 **/dist-ssr/
 **/build/
+
+# Private Keys / Certificates
+*.pem
+*.key
+*.p12
+*.pfx
+
+# AWS Credentials
+**/.aws/
+
+# Cache
+**/.vite/
+**/.cache/
+coverage/
 
 # Logs
 logs/
@@ -18,25 +33,22 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
+lerna-debug.log*
 
-# Private keys / certificates
-*.pem
-*.key
-*.p12
-*.pfx
+# Local Configuration
+*.local
 
-# AWS credentials
-**/.aws/
-
-# Editor
-.vscode/
+# Editor Files
+.vscode/*
+!.vscode/extensions.json
 .idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
 
-# OS files
+# Operating System Files
+
 .DS_Store
 Thumbs.db
-
-# Cache
-**/.vite/
-**/.cache/
-coverage/

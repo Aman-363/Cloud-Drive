@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
+import PasswordInput, { getPasswordErrors } from '../components/PasswordInput'
 
 function RegisterPage() {
   const [name, setName] = useState('')
@@ -13,21 +14,38 @@ function RegisterPage() {
   const toast = useToast()
   const navigate = useNavigate()
 
+  const passwordsMismatch = confirmPassword.length > 0 && password !== confirmPassword
+
   async function handleSubmit(e) {
     e.preventDefault()
-    if (!name || !email || !password || !confirmPassword) {
+
+    const cleanName = name.trim()
+    const cleanEmail = email.trim()
+
+    if (!cleanName || !cleanEmail || !password || !confirmPassword) {
       toast.error('Please fill in all fields')
+      return
+    }
+    if (getPasswordErrors(password).length > 0) {
+      toast.error('Password does not meet the requirements')
       return
     }
     if (password !== confirmPassword) {
       toast.error('Passwords do not match')
       return
     }
+
     setLoading(true)
-    register(name, email, password).then(() => {
+    try {
+      await register(cleanName, cleanEmail, password)
       toast.success('Account created!')
       navigate('/dashboard')
-    }).finally(() => setLoading(false))
+    } catch (err) {
+      // Adjust this to match the error shape your API/AuthContext returns
+      toast.error(err?.response?.data?.message || err?.message || 'Registration failed')
+    } finally {
+      setLoading(false)
+    }
   }
 
   return (
@@ -47,12 +65,14 @@ function RegisterPage() {
 
             {/* Name */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Full Name
               </label>
               <input
+                id="name"
                 type="text"
-                placeholder="Aman Kumar"
+                placeholder="Enter your name"
+                autoComplete="name"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
@@ -61,44 +81,44 @@ function RegisterPage() {
 
             {/* Email */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1.5">
                 Email
               </label>
               <input
+                id="email"
                 type="email"
                 placeholder="you@example.com"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
 
-            {/* Password */}
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Password
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              />
-            </div>
+            {/* Password (show/hide + live rules checklist) */}
+            <PasswordInput
+              id="password"
+              label="Password"
+              value={password}
+              onChange={setPassword}
+              showRules
+              autoComplete="new-password"
+            />
 
-            {/* Confirm Password */}
+            {/* Confirm Password (show/hide, no checklist) */}
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                Confirm Password
-              </label>
-              <input
-                type="password"
-                placeholder="••••••••"
+              <PasswordInput
+                id="confirmPassword"
+                label="Confirm Password"
                 value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full border border-gray-200 rounded-lg px-4 py-2.5 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                onChange={setConfirmPassword}
+                autoComplete="new-password"
               />
+              {passwordsMismatch && (
+                <p className="mt-1.5 text-xs text-red-600" role="alert">
+                  Passwords do not match
+                </p>
+              )}
             </div>
 
             {/* Submit */}

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react'
 import FileCard from './FileCard'
 import UploadModal from './UploadModal'
-import { getFiles, deleteFile, starFile, trashFile } from '../../services/fileService'
+import { getFiles, deleteFile, starFile, trashFile, getFileUrl } from '../../services/fileService'
 import { useToast } from '../../context/ToastContext'
 
 function FileBrowser() {
@@ -25,6 +25,7 @@ function FileBrowser() {
       .finally(() => setLoading(false))
   }
 
+  // Permanent delete (use this later for "Delete forever" in the Trash tab)
   function handleDelete(id) {
     deleteFile(id)
       .then(() => {
@@ -50,6 +51,37 @@ function FileBrowser() {
         toast.success('Moved to trash')
       })
       .catch(() => toast.error('Failed to trash file'))
+  }
+
+  async function handleView(file) {
+    // Open the tab immediately so the browser's popup blocker doesn't stop it
+    const tab = window.open('', '_blank')
+    if (!tab) {
+      toast.error('Allow pop-ups to view files')
+      return
+    }
+    try {
+      const url = await getFileUrl(file.id, 'view')
+      tab.opener = null
+      tab.location.href = url
+    } catch {
+      tab.close()
+      toast.error('Failed to open file')
+    }
+  }
+
+  async function handleDownload(file) {
+    try {
+      const url = await getFileUrl(file.id, 'download')
+      const a = document.createElement('a')
+      a.href = url
+      a.download = file.name
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+    } catch {
+      toast.error('Failed to download file')
+    }
   }
 
   function handleUploadComplete() {
@@ -158,7 +190,8 @@ function FileBrowser() {
             <FileCard
               key={file.id}
               file={{ ...file, type: getFileType(file.mime_type) }}
-              onDelete={() => handleDelete(file.id)}
+              onView={() => handleView(file)}
+              onDownload={() => handleDownload(file)}
               onStar={() => handleStar(file.id)}
               onTrash={() => handleTrash(file.id)}
             />
@@ -181,8 +214,9 @@ function FileBrowser() {
                   : (file.size / 1024 / 1024).toFixed(1) + ' MB'}
               </span>
               <button
-                onClick={() => handleDelete(file.id)}
+                onClick={() => handleTrash(file.id)}
                 className="text-xs text-red-400 hover:text-red-600"
+                aria-label="Move to trash"
               >
                 🗑️
               </button>

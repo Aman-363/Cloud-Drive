@@ -33,3 +33,7 @@ export function starFile(id) {
 export function trashFile(id) {
   return api.patch(`/files/${id}/trash`).then(res => res.data.file)
 }
+export async function getFileUrl(id, mode) {   // mode: 'view' | 'download'
+  const res = await api.get(`/files/${id}/${mode}`)
+  return res.data.url
+}
