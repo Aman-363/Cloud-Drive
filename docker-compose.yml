@@ -1,5 +1,5 @@
 services:
-db:
+  db:
     image: postgres:16-alpine
     container_name: clouddrive-db
     restart: unless-stopped
@@ -17,7 +17,7 @@ db:
       timeout: 5s
       retries: 5
 
-backend:
+  backend:
     build:
       context: ./BackEnd
       dockerfile: Dockerfile
@@ -27,14 +27,13 @@ backend:
       - ./BackEnd/.env
     expose:
       - "5000"
-      
     depends_on:
       db:
         condition: service_healthy
     networks:
       - clouddrive-net
 
-frontend:
+  frontend:
     build:
       context: ./FrontEnd
       dockerfile: Dockerfile
@@ -46,8 +45,10 @@ frontend:
       - backend
     networks:
       - clouddrive-net
+
 volumes:
   postgres_data:
+
 networks:
   clouddrive-net:
     driver: bridge
