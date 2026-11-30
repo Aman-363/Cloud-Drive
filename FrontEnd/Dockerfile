@@ -11,7 +11,7 @@ COPY . .
 # Pass backend API URL at build time (Vite uses VITE_API_URL; CRA uses REACT_APP_API_URL)
 ARG VITE_API_URL=/api
 ENV VITE_API_URL=$VITE_API_URL
-
+ 
 RUN npm run build
 
 # --- Stage 2: Serve static files via lightweight Nginx ---
